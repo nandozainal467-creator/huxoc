@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Absensi Musyawarah</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{font-family:Arial;background:#f2f2f2;padding:20px}
+h1,h2,h3{text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.card{background:#fff;padding:15px;border-radius:10px;text-align:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.popup{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;justify-content:center;align-items:center}
+.popup-content{background:#fff;padding:20px;border-radius:10px;width:90%;max-width:320px;text-align:center}
+button{width:100%;padding:10px;margin-top:6px}
+</style>
+</head>
+<body>
+
+<h1>ABSENSI MUSYAWARAH</h1>
+
+<center>
+  Pilih sesi:
+  <select id="sesi"></select>
+</center>
+
+<br>
+
+<div class="grid" id="list"></div>
+
+<div class="popup" id="popup">
+  <div class="popup-content">
+    <h3 id="nama"></h3>
+    <p id="jabatan"></p>
+    <button onclick="kirim('Hadir')">Hadir</button>
+    <button onclick="kirim('Izin')">Izin</button>
+    <button onclick="kirim('Alfa')">Alfa</button>
+    <button onclick="tutup()">Tutup</button>
+  </div>
+</div>
+
+<script>
+const API = "https://script.google.com/macros/s/AKfycbwcPBg89_OPftNEzLr0Iige7Ls-Ip1qyHAqdDFgd6aLk4WmCORYcEYpIwJrgYK9EPG7/exec"; // <-- GANTI DENGAN URL BARU DEPLOY APPS SCRIPT
+
+// Data pengurus pondok (bisa ditambah sesuai kebutuhan)
+const data = [
+  {nama:"M. Hasanudin Zuhri", jabatan:"Ketua Pondok"},
+  {nama:"M. Lahum Afnan", jabatan:"Wali Ketua"},
+  {nama:"Jamal", jabatan:"Sekretaris I"},
+  {nama:"Rizal", jabatan:"Sekretaris II"},
+  {nama:"Anam", jabatan:"Bendahara"},
+  {nama:"Harun", jabatan:"Keamanan I"},
+  {nama:"Nando", jabatan:"Keamanan II"},
+  {nama:"Mujib", jabatan:"Keamanan III"},
+  {nama:"Taufik", jabatan:"Seksi Pendidikan & TPQ"},
+  {nama:"Ichrom", jabatan:"Seksi Pendidikan & TPQ"},
+  {nama:"Maftuh", jabatan:"Kelistrikan & Perairan"},
+  {nama:"Imam", jabatan:"Kebersihan I"},
+  {nama:"Sapril", jabatan:"Kebersihan II"},
+  {nama:"Mujib", jabatan:"Seksi Dokumentasi"},
+  {nama:"Ridwan", jabatan:"Seksi Kesehatan I"},
+  {nama:"Habibi", jabatan:"Seksi Kesehatan II"},
+  {nama:"Aan", jabatan:"Sarana & Prasarana I"},
+  {nama:"Lahum", jabatan:"Sarana & Prasarana II"},
+  {nama:"Haidir", jabatan:"Seksi Kegiatan"}
+];
+
+let pilihNama="", pilihJabatan="";
+
+function loadSesi(){
+  fetch(API+"?action=sesi")
+  .then(r=>r.json())
+  .then(d=>{
+    const s=document.getElementById("sesi");
+    s.innerHTML="";
+    d.sesi.forEach(x=>{
+      const o=document.createElement("option");
+      o.value=x; o.innerText=x;
+      s.appendChild(o);
+    });
+  })
+  .catch(()=>alert("Gagal ambil sesi"));
+}
+
+function tampil(){
+  const l=document.getElementById("list");
+  l.innerHTML="";
+  data.forEach(p=>{
+    const d=document.createElement("div");
+    d.className="card";
+    d.innerHTML=`<b>${p.nama}</b><br>${p.jabatan}`;
+    d.onclick=()=>buka(p.nama,p.jabatan);
+    l.appendChild(d);
+  });
+}
+
+function buka(n,j){
+  pilihNama=n; pilihJabatan=j;
+  document.getElementById("nama").innerText=n;
+  document.getElementById("jabatan").innerText=j;
+  document.getElementById("popup").style.display="flex";
+}
+
+function tutup(){
+  document.getElementById("popup").style.display="none";
+}
+
+function kirim(status){
+  const sesi=document.getElementById("sesi").value;
+  const url = `${API}?action=absen&nama=${encodeURIComponent(pilihNama)}&jabatan=${encodeURIComponent(pilihJabatan)}&status=${status}&sesi=${encodeURIComponent(sesi)}`;
+
+  fetch(url)
+  .then(r=>r.json())
+  .then(d=>{
+    alert(d.message);
+    if(d.success) tutup();
+  })
+  .catch(()=>alert("Gagal kirim absen"));
+}
+
+tampil();
+loadSesi();
+</script>
+
+</body>
+</html>
